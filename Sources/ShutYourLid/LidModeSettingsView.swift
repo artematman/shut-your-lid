@@ -1,6 +1,7 @@
 import AppKit
 import LidModeFeature
 import SwiftUI
+import ServiceManagement
 
 /// Short state texts. The switch reads «on» only when the helper has verified
 /// the system flag; approval, refusal and failures keep it off.
@@ -39,6 +40,8 @@ import SwiftUI
 struct LidModeSettingsPage: View {
     @Bindable var model: LidModeModel
     let route: LidPanelRoute
+    @State private var launchStatus = SMAppService.mainApp.status
+    @State private var launchError = false
 
     var body: some View {
         LidFitStack(spacing: 12) {
@@ -60,10 +63,29 @@ struct LidModeSettingsPage: View {
             }
             .padding(.vertical, 4)
 
-            Button(loc("settings.loginItems")) { model.openApproval() }
-                .buttonStyle(.link)
-                .font(.callout)
-                .help(loc("lid.openApproval.help"))
+            HStack(spacing: 10) {
+            Toggle(loc("settings.launchAtLogin"), isOn: Binding(
+                get: { launchStatus == .enabled },
+                set: { enabled in
+                    do {
+                        if enabled { try SMAppService.mainApp.register() }
+                        else { try SMAppService.mainApp.unregister() }
+                        launchError = false
+                    } catch { launchError = true }
+                    launchStatus = SMAppService.mainApp.status
+                    if launchStatus == .requiresApproval { SMAppService.openSystemSettingsLoginItems() }
+                }
+            ))
+            .toggleStyle(.switch)
+            .controlSize(.small)
+            .labelsHidden()
+            Text(loc("settings.launchAtLogin"))
+            Spacer(minLength: 0)
+            }
+            if launchStatus == .requiresApproval || launchError {
+                Button(loc("settings.loginItems")) { SMAppService.openSystemSettingsLoginItems() }
+                    .buttonStyle(.link)
+            }
 
             HStack(spacing: 8) {
                 LidFooterButton(title: loc("settings.back"), symbol: "chevron.left", help: loc("settings.back")) {
@@ -75,6 +97,7 @@ struct LidModeSettingsPage: View {
                 .accessibilityLabel(loc("menu.quit"))
             }
         }
+        .onAppear { launchStatus = SMAppService.mainApp.status }
     }
 
 }
@@ -119,33 +142,18 @@ struct LidDurationPicker: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            LidPopUpButton(
-                items: Self.presets.map { ($0, lidDuration(minutes: $0)) } + [(Self.customTag, loc("settings.duration.custom"))],
-                separatorBeforeLast: true,
-                selection: Self.showsCustom(model) ? Self.customTag : model.maxMinutes,
-                label: loc("settings.duration")
-            ) { tag in
-                model.usesCustomDuration = tag == Self.customTag
-                if tag != Self.customTag { model.setDuration(minutes: tag) }
+        HStack(spacing: 10) {
+            LidSlider(value: model.maxMinutes, range: 1...LidModeLimits.maxMinutesCap,
+                      label: loc("settings.duration"), valueDescription: lidDuration(minutes: model.maxMinutes)) {
+                model.setDuration(minutes: $0)
             }
-            if Self.showsCustom(model) {
-                HStack(spacing: 10) {
-                    LidSlider(
-                        value: model.maxMinutes,
-                        range: 1...LidModeLimits.maxMinutesCap,
-                        label: loc("settings.duration"),
-                        valueDescription: lidDuration(minutes: model.maxMinutes)
-                    ) { model.setDuration(minutes: $0) }
-                    Text(lidDuration(minutes: model.maxMinutes))
-                        .font(.callout.weight(.medium))
-                        .monospacedDigit()
-                        .lineLimit(1)
-                        .fixedSize()
-                        .frame(width: Self.durationLabelWidth, alignment: .trailing)
-                        .accessibilityHidden(true)
-                }
-            }
+            Text(lidDuration(minutes: model.maxMinutes))
+                .font(.callout.weight(.medium))
+                .monospacedDigit()
+                .lineLimit(1)
+                .fixedSize()
+                .frame(width: Self.durationLabelWidth, alignment: .trailing)
+                .accessibilityHidden(true)
         }
         .disabled(!model.canChangeDuration)
     }

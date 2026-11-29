@@ -161,7 +161,8 @@ final class LidModeMenuBar: NSObject {
         guard splash == nil else { return }
         closePanel()
         let mouse = NSEvent.mouseLocation
-        guard let screen = NSScreen.screens.first(where: { $0.frame.contains(mouse) }) ?? NSScreen.main else { return }
+        guard let screen = item?.button?.window?.screen
+                ?? NSScreen.screens.first(where: { $0.frame.contains(mouse) }) ?? NSScreen.main else { return }
         let splash = LidOnboardingController(defaults: defaults, explains: LidOnboardingStore.shouldShow(defaults))
         splash.iconTarget = { [weak self] in self?.iconRect(on: screen) }
         splash.onArrive = { [weak self] in
@@ -171,7 +172,7 @@ final class LidModeMenuBar: NSObject {
         }
         splash.onFinish = { [weak self] in self?.splash = nil }
         self.splash = splash
-        splash.present(on: screen.visibleFrame, icon: item?.button?.image, iconVisible: iconRect(on: screen) != nil, logo: brandLogo)
+        splash.present(on: screen.visibleFrame, icon: item?.button?.image, logo: brandLogo)
     }
 
     /// The status item's rect, only when macOS shows it on `screen` (not hidden

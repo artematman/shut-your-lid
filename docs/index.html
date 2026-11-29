@@ -1,57 +1,55 @@
 <!doctype html>
-<html lang="en">
+<html lang="ru">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<!-- Static page: no scripts, analytics, trackers, external fonts or third-party requests. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<meta name="description" content="Shut Your Lid — a small, local macOS menu bar app that keeps your MacBook working with its lid closed, for a duration you choose.">
-<title>Shut Your Lid</title>
+<meta name="description" content="Shut Your Lid сохраняет работу MacBook с закрытой крышкой на выбранное время.">
+<title>Shut Your Lid — скачай для Mac</title>
 <link rel="stylesheet" href="site.css">
 </head>
 <body>
-<main>
-<header>
-  <img class="campaign" src="images/post-main.png" alt="Shut Your Lid — MacBook campaign mockup">
-  <h1>Shut Your Lid</h1>
-  <p class="tag">Close your MacBook. Keep things running.<br>A small, local macOS menu bar app with a little attitude.</p>
-  <span class="badge">macOS 14+ · Apple Silicon &amp; Intel · Russian &amp; English · Open source</span><br>
-  <a class="cta primary" href="https://github.com/artematman/shut-your-lid/releases/download/v0.3.9-rc.1/Shut-Your-Lid-0.3.9-universal.dmg">Download for macOS</a>
-  <a class="cta secondary" href="https://github.com/artematman/shut-your-lid/blob/main/docs/INSTALL.md">Installation guide</a>
+<header class="top">
+  <a class="wordmark" href="./">Shut Your <span>Lid</span></a>
+  <nav aria-label="Навигация">
+    <a href="en.html" lang="en">EN</a>
+    <a class="download compact" href="https://github.com/artematman/shut-your-lid/releases/download/v0.3.9-rc.2/Shut-Your-Lid-0.3.9-b25-universal.dmg">Скачать</a>
+  </nav>
 </header>
-
-<section>
-  <p class="note"><strong>0.3.9 release candidate.</strong> Developer ID signed, accepted by Apple notarization and stapled. Public prerelease for testing. Free download, no account required. Clean-system helper and hardware acceptance remain pending; this is a release candidate, not a stable release.</p>
-</section>
-
-<section>
-  <h2>One switch. Your time.</h2>
-  <div class="grid">
-    <div class="card"><h3>Your duration</h3><p>30 minutes to 12 hours, or any whole minute with the custom slider. Change it while running.</p></div>
-    <div class="card"><h3>Battery guard</h3><p>At 10% or lower on battery it restores ordinary sleep and asks your Mac to sleep.</p></div>
-    <div class="card"><h3>Temperature guard</h3><p>Serious overheating or unavailable power information stops the mode.</p></div>
-    <div class="card"><h3>A proper welcome</h3><p>The lips blow a kiss and zip shut; the last “d” tips over and lands as a “p” — Shut Your Lip.</p></div>
+<main>
+<section class="hero" aria-labelledby="headline">
+  <div>
+    <h1 id="headline">Захлопни крышку,<br>и Mac продолжит работать.</h1>
+    <p class="lede">Выбери время, включи режим в строке меню и оставь задачу выполняться, пока MacBook закрыт.</p>
+    <a class="download" href="https://github.com/artematman/shut-your-lid/releases/download/v0.3.9-rc.2/Shut-Your-Lid-0.3.9-b25-universal.dmg">Скачать для Mac</a>
+    <p class="meta">macOS 14+ · Apple Silicon и Intel · DMG · сборка 25</p>
   </div>
+  <img class="cover" src="images/splash.png" alt="Логотип Shut Your Lid — красные губы с молнией">
 </section>
-
-<section>
-  <h2>A look inside</h2>
-  <div class="grid">
-    <figure><img src="images/menu.png" alt="Compact menu with the closed-lid switch"><figcaption>The menu bar control</figcaption></figure>
-    <figure><img src="images/settings.png" alt="Duration and protection settings"><figcaption>Settings</figcaption></figure>
-    <figure><img src="images/welcome.png" alt="First launch with the menu bar guide"><figcaption>First launch</figcaption></figure>
+<section class="features" aria-label="Возможности">
+  <div><h2>Таймер от 1 минуты</h2><p>Выбери длительность до 12 часов. Время можно изменить на ходу.</p></div>
+  <div><h2>Защита батареи</h2><p>При заряде 10% или ниже на аккумуляторе режим выключится, и Mac попробует уснуть.</p></div>
+  <div><h2>Защита от перегрева</h2><p>При сильном перегреве режим отключится. Приложение работает локально.</p></div>
+</section>
+<section class="install" id="install">
+  <div>
+    <h2>Как установить</h2>
+    <ol>
+      <li>Открой скачанный DMG и перетащи Shut Your Lid в «Программы».</li>
+      <li>Открой приложение из «Программ» и найди значок ноутбука в строке меню.</li>
+      <li>Включи «Работать с закрытой крышкой». Если macOS попросит, разреши фоновый помощник Shut Your Lid и снова включи режим.</li>
+    </ol>
+    <a class="download" href="https://github.com/artematman/shut-your-lid/releases/download/v0.3.9-rc.2/Shut-Your-Lid-0.3.9-b25-universal.dmg">Скачать для Mac</a>
+    <p class="meta">Подписано Developer ID и нотарифицировано Apple · версия для тестирования</p>
   </div>
-  <figure class="wide"><img src="images/flight-light.png" alt="The splash shrinks into the menu bar icon"><figcaption>Every launch folds into the real menu bar icon.</figcaption></figure>
+  <figure><img src="images/flight-light.png" alt="Анимация указывает на значок в строке меню" loading="lazy"><figcaption>Управление режимом в строке меню</figcaption></figure>
 </section>
-
-<section>
-  <h2>Privacy and security</h2>
-  <p>The app works locally: no account, analytics, remote server, runtime network client, document collection or runtime Keychain access. A narrowly scoped privileged helper changes the system sleep flag; app and helper verify each other’s code signature, and launchd refuses a helper with the wrong signature. The app is not App Sandbox isolated — read <a href="https://github.com/artematman/shut-your-lid/blob/main/SECURITY.md">SECURITY.md</a> for exact limits.</p>
-  <p>Never put a running MacBook in a bag.</p>
-</section>
-
-<footer>MIT licensed · This page loads nothing from third parties.</footer>
 </main>
+<footer>
+  <a href="https://github.com/artematman/shut-your-lid">Исходный код</a>
+  <a href="https://github.com/artematman/shut-your-lid/releases/tag/v0.3.9-rc.2">Что нового</a>
+  <a href="https://github.com/artematman/shut-your-lid/blob/main/SECURITY.md">Безопасность</a>
+</footer>
 </body>
 </html>

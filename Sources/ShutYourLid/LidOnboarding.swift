@@ -155,68 +155,33 @@ enum LidBrand {
     }
 }
 
-/// The splash card. First run: logo, wordmark, where the controls are, «Готово».
-/// Later launches: logo and wordmark only. Its size never changes while it plays.
+/// The brand animation and its optional skip button.
 struct LidOnboardingView: View {
     let state: LidOnboardingState
     let logo: NSImage?
-    /// Pull sprite and restored lips derived from the logo (nil: zip by fading only).
     var parts: LidZipperParts? = nil
-    /// The live status item image, so the card shows exactly what is in the menu bar.
-    let icon: NSImage?
-    /// The menu bar icon is visible on this screen (else the hint says how to reveal it).
-    let iconVisible: Bool
     let onSkip: () -> Void
-    let onDone: () -> Void
-    /// Precomputed card color (see `LidBrand.background(for:)`).
-    var cardColor: Color? = nil
 
-    /// Window width: the 1.5× lips plus room for the pucker; everything outside
-    /// the lips, the wordmark and the first-run note is transparent.
     static let width: CGFloat = 400
-    static let spacing: CGFloat = 14
-
-    /// Height of the text block; during the intro the logo sits centred over
-    /// it and settles upward when the text appears (a transform, not a resize).
-    @State private var detailsHeight: CGFloat = 0
 
     var body: some View {
-        VStack(spacing: Self.spacing) {
-            VStack(spacing: 10) {
-                if let logo {
-                    LidKissZipLogo(state: state, logo: logo, parts: parts)
-                        .accessibilityElement()
-                        .accessibilityLabel(loc("onboarding.logo"))
-                        .accessibilityAddTraits(.isImage)
-                }
-                LidWordmark(state: state)
+        VStack(spacing: 10) {
+            if let logo {
+                LidKissZipLogo(state: state, logo: logo, parts: parts)
+                    .accessibilityLabel(loc("onboarding.logo"))
             }
-            .offset(y: state.explains && state.stage == .intro ? (detailsHeight + Self.spacing) / 2 : 0)
-            .zIndex(1)
+            LidWordmark(state: state)
             if state.explains {
-                ZStack(alignment: .bottom) {
-                    // Both layers are always laid out, so the card never changes size.
-                    details
-                        .opacity(state.stage == .ready ? 1 : 0)
-                        .offset(y: state.stage == .ready || state.reduced ? 0 : 6)
-                        .allowsHitTesting(state.stage == .ready)
-                        .accessibilityHidden(state.stage != .ready)
-                    Button(loc("onboarding.skip"), action: onSkip)
-                        .buttonStyle(.plain)
-                        .font(.callout)
-                        .foregroundStyle(.white.opacity(0.8))
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 5)
-                        .background(Capsule().fill(LidBrand.graphite.opacity(0.85)))
-                        .padding(.bottom, 6)
-                        .opacity(state.stage == .intro ? 1 : 0)
-                        .allowsHitTesting(state.stage == .intro)
-                        .accessibilityHidden(state.stage != .intro)
-                }
-                .background(GeometryReader { proxy in
-                    Color.clear.preference(key: LidDetailsHeightKey.self, value: proxy.size.height)
-                })
-                .onPreferenceChange(LidDetailsHeightKey.self) { detailsHeight = $0 }
+                Button(loc("onboarding.skip"), action: onSkip)
+                    .buttonStyle(.plain)
+                    .font(.callout)
+                    .foregroundStyle(.white.opacity(0.8))
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 5)
+                    .background(Capsule().fill(LidBrand.graphite.opacity(0.85)))
+                    .opacity(state.stage == .intro ? 1 : 0)
+                    .allowsHitTesting(state.stage == .intro)
+                    .accessibilityHidden(state.stage != .intro)
             }
         }
         .padding(.vertical, 8)
@@ -225,29 +190,37 @@ struct LidOnboardingView: View {
         .environment(\.colorScheme, .dark)
         .contentShape(Rectangle())
         .onTapGesture { if !state.explains { onSkip() } }
-        .onChange(of: state.stage) { _, stage in
-            if stage == .ready, state.explains { AccessibilityNotification.Announcement(loc("onboarding.message")).post() }
-        }
     }
+}
 
-    private var details: some View {
+struct LidOnboardingHint: View {
+    let icon: NSImage?
+    let cardColor: Color?
+    let onDone: () -> Void
+
+    var body: some View {
         VStack(spacing: 12) {
             HStack(alignment: .center, spacing: 10) {
-                if let icon {
-                    Image(nsImage: icon)
-                        .renderingMode(.template)
-                        .foregroundStyle(.white)
-                        .padding(.horizontal, 9)
-                        .padding(.vertical, 5)
-                        .background(Capsule().fill(Color.white.opacity(0.14)))
-                        .accessibilityLabel(loc("onboarding.icon"))
-                }
                 Text(loc("onboarding.message"))
                     .font(.callout.weight(.medium))
                     .foregroundStyle(.white)
                     .fixedSize(horizontal: false, vertical: true)
+
+                Group {
+                    if let icon {
+                        Image(nsImage: icon)
+                            .renderingMode(.template)
+                    } else {
+                        Image(systemName: "laptopcomputer")
+                    }
+                }
+                .foregroundStyle(.white)
+                .padding(.horizontal, 9)
+                .padding(.vertical, 5)
+                .background(Capsule().fill(Color.white.opacity(0.14)))
+                .accessibilityLabel(loc("onboarding.icon"))
             }
-            Text(loc(iconVisible ? "onboarding.hint" : "onboarding.hidden"))
+            Text(loc("onboarding.hidden"))
                 .font(.callout)
                 .foregroundStyle(.white.opacity(0.65))
                 .multilineTextAlignment(.center)
@@ -267,10 +240,6 @@ struct LidOnboardingView: View {
     }
 }
 
-private struct LidDetailsHeightKey: PreferenceKey {
-    static let defaultValue: CGFloat = 0
-    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = max(value, nextValue()) }
-}
 
 /// «Shut Your Lid» in the owner-approved marker lettering (see
 /// `LidWordmarkArt`): «Shut Your Li», the «d» and the «p» are separate outlines.
@@ -723,7 +692,12 @@ struct LidKissHeart: View {
     private let panel = LidOnboardingPanel(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
     private var departing = false
     private var finished = false
+    private var showingHint = false
     private var cardColor: Color?
+    private var hintIcon: NSImage?
+    private var visibleScreen: NSRect = .zero
+    var windowFrame: NSRect { panel.frame }
+    var isShowingHint: Bool { showingHint }
     /// The icon's current screen rect, asked at departure (nil: not visible on this screen).
     var iconTarget: () -> NSRect? = { nil }
     /// The card has reached the icon (a short highlight there reads as «it went in»).
@@ -745,8 +719,7 @@ struct LidKissHeart: View {
         panel.hasShadow = false
         panel.onCancel = { [weak self] in self?.skipOrLeave() }
         state.onPlayed = { [weak self] in
-            guard let self, !self.state.explains else { return }
-            self.depart()
+            self?.depart()
         }
     }
 
@@ -761,16 +734,17 @@ struct LidKissHeart: View {
         return NSRect(x: icon.midX - width / 2, y: icon.midY - height / 2, width: width, height: height)
     }
 
-    func present(on screen: NSRect, icon: NSImage?, iconVisible: Bool, logo: NSImage?) {
+    func present(on screen: NSRect, icon: NSImage?, logo: NSImage?) {
+        visibleScreen = screen
+        hintIcon = icon
         cardColor = LidBrand.background(for: logo)
         // Always derived: the transparent artwork is needed in every mode; the
         // travelling pull is used only without Reduce Motion.
         let parts = logo.flatMap(LidZipperParts.make(from:))
         let content = NSHostingView(rootView: LidOnboardingView(
-            state: state, logo: logo, parts: parts, icon: icon, iconVisible: iconVisible,
+            state: state, logo: logo, parts: parts,
             // Skip button / a tap on the short splash: same as Escape.
-            onSkip: { [weak self] in self?.skipOrLeave() },
-            onDone: { [weak self] in self?.depart() }, cardColor: cardColor))
+            onSkip: { [weak self] in self?.skipOrLeave() }))
         let size = content.fittingSize
         content.frame = NSRect(origin: .zero, size: size)
         panel.contentView = content
@@ -782,24 +756,19 @@ struct LidKissHeart: View {
             context.timingFunction = LidMotion.timing
             panel.animator().alphaValue = 1
         }
-        if logo == nil { state.skip(); if !state.explains { depart() } } else { state.play() }
+        if logo == nil { state.skip(); depart() } else { state.play() }
     }
 
-    /// Escape: first stop the animation; a second press (or the short splash) leaves.
+    /// Escape skips the animation or dismisses the hint.
     func skipOrLeave() {
-        if state.stage == .intro {
-            state.skip()
-            if !state.explains { depart() }
-        } else {
-            depart()
-        }
+        if showingHint { dismissNow(); return }
+        if state.stage == .intro { state.skip() }
+        depart()
     }
 
-    /// Leave toward the icon. The first-run flag is set here, once the hint was offered.
-    func depart() {
+    private func depart() {
         guard !departing, !finished else { return }
         departing = true
-        if state.explains { LidOnboardingStore.markShown(defaults) }
         let start = panel.frame
         let target = state.reduced ? nil : iconTarget()
         guard let target, let snapshot = snapshot() else {
@@ -808,7 +777,7 @@ struct LidKissHeart: View {
                 context.duration = 0.3
                 context.timingFunction = CAMediaTimingFunction(name: .easeOut)
                 panel.animator().alphaValue = 0
-            }, completionHandler: { [weak self] in MainActor.assumeIsolated { self?.finish() } })
+            }, completionHandler: { [weak self] in MainActor.assumeIsolated { self?.finishFlight() } })
             return
         }
         // Fly a picture of the card so it scales smoothly instead of re-laying out.
@@ -825,11 +794,11 @@ struct LidKissHeart: View {
             panel.animator().setFrame(landing, display: true)
         }, completionHandler: { [weak self] in MainActor.assumeIsolated {
             self?.onArrive?()
-            self?.finish()
+            self?.finishFlight()
         } })
         // Dissolve into the icon over the second half of the flight.
         DispatchQueue.main.asyncAfter(deadline: .now() + Self.flightDuration * 0.45) { [weak self] in
-            guard let self else { return }
+            guard let self, !self.finished, !self.showingHint else { return }
             NSAnimationContext.runAnimationGroup { context in
                 context.duration = Self.flightDuration * 0.55
                 context.timingFunction = CAMediaTimingFunction(name: .easeIn)
@@ -838,9 +807,30 @@ struct LidKissHeart: View {
         }
     }
 
+    static func hintFrame(size: NSSize, icon: NSRect?, visibleScreen: NSRect) -> NSRect {
+        let anchor = icon ?? NSRect(x: visibleScreen.maxX - 20, y: visibleScreen.maxY + 8,
+                                    width: 0, height: 0)
+        return LidModeMenuBarGeometry.frame(anchor: anchor, screen: visibleScreen, size: size)
+    }
+
+    private func finishFlight() {
+        guard !finished else { return }
+        guard state.explains else { finish(); return }
+        showingHint = true
+        let content = NSHostingView(rootView: LidOnboardingHint(
+            icon: hintIcon, cardColor: cardColor, onDone: { [weak self] in self?.dismissNow() }
+        ).environment(\.colorScheme, .dark))
+        let size = content.fittingSize
+        panel.contentView = content
+        panel.setFrame(Self.hintFrame(size: size, icon: iconTarget(), visibleScreen: visibleScreen), display: true)
+        panel.alphaValue = 1
+        panel.makeKeyAndOrderFront(nil)
+        AccessibilityNotification.Announcement(loc("onboarding.message")).post()
+    }
+
     /// Close at once (the status item was clicked while the splash played).
     func dismissNow() {
-        if state.explains, !departing { LidOnboardingStore.markShown(defaults) }
+        if state.explains { LidOnboardingStore.markShown(defaults) }
         departing = true
         finish()
     }

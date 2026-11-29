@@ -1,17 +1,19 @@
-<p align="center"><img src="docs/images/post-main.png" width="640" alt="Shut Your Lid: MacBook promotional mockup with the approved red zipped lips logo" /></p>
+[![Download for Mac](https://img.shields.io/badge/Download_for_Mac-DMG-B32232?style=for-the-badge)](https://github.com/artematman/shut-your-lid/releases/download/v0.3.9-rc.2/Shut-Your-Lid-0.3.9-b25-universal.dmg)
+
+<p align="center"><img src="docs/images/splash.png" width="480" alt="Shut Your Lid launch artwork" /></p>
 <h1 align="center">Shut Your Lid</h1>
 <p align="center"><strong>Close your MacBook. Keep things running.</strong><br>A small, local macOS menu bar app with a little attitude.</p>
 <p align="center">macOS 14+ · Apple Silicon & Intel · Russian & English · Open source</p>
 
-<p align="center"><a href="https://github.com/artematman/shut-your-lid/releases/download/v0.3.9-rc.1/Shut-Your-Lid-0.3.9-universal.dmg"><strong>Download for macOS — DMG</strong></a> · <a href="docs/INSTALL.md">Installation guide</a> · <a href="https://github.com/artematman/shut-your-lid/releases/tag/v0.3.9-rc.1">Release notes & checksums</a></p>
+<p align="center"><a href="https://github.com/artematman/shut-your-lid/releases/download/v0.3.9-rc.2/Shut-Your-Lid-0.3.9-b25-universal.dmg"><strong>Download for macOS — DMG</strong></a> · <a href="docs/INSTALL.md">Installation guide</a> · <a href="https://github.com/artematman/shut-your-lid/releases/tag/v0.3.9-rc.2">Release notes & checksums</a></p>
 
-> **Public prerelease · 0.3.9 build 18.** Free download, no account required. Developer ID signed, accepted by Apple notarization and stapled. Clean-system helper and physical battery/thermal/lid acceptance remain pending; this is a version for testing, not a stable release.
+> **Public prerelease · 0.3.9 build 25.** Free download, no account required. Developer ID signed, accepted by Apple notarization and stapled. Clean-system helper and physical battery/thermal/lid acceptance remain pending; this is a version for testing, not a stable release.
 
 ## One switch. Your time.
 
 Keep your MacBook working with its lid closed for a duration you choose. Launching from the Dock shows the centered lips animation, which folds away into the menu bar. Click the laptop in the menu bar to turn the mode on; settings stay on their own page. The confirmed deadline appears below the switch.
 
-- **Your duration:** 30 minutes through 12 hours, or any whole minute with the custom slider. Four hours is the initial default.
+- **Your duration:** 1 minute through 12 hours with the duration slider. Four hours is the initial default.
 - **Change it while running:** a duration change starts the selected remaining time from that change, after the system helper confirms it.
 - **Battery guard:** at 10% or lower on battery, the app restores ordinary sleep and asks your Mac to sleep. Normal checks run every 10 seconds.
 - **Temperature guard:** serious overheating or unavailable power information stops the mode.
@@ -21,14 +23,13 @@ Keep your MacBook working with its lid closed for a duration you choose. Launchi
 
 ## A look inside
 
-<p align="center"><img src="docs/images/menu.png" width="340" alt="Compact menu with the closed-lid switch" /> <img src="docs/images/settings.png" width="340" alt="Custom duration and protection settings" /></p>
-<p align="center"><img src="docs/images/splash.png" width="340" alt="Transparent launch animation: zipped lips and the Shut Your Lip marker wordmark" /> <img src="docs/images/welcome.png" width="340" alt="First launch: lips, Lid to Lip wordmark and menu bar guide" /></p>
+<p align="center"><img src="docs/images/flight-light.png" width="640" alt="The splash folds into the menu bar icon" /></p>
 
-The cover is a promotional MacBook mockup. Interface images below are native view renders using demonstration state; the live panel uses the system’s glass material. No personal desktop content or system logs are included.
+[Open the download page](https://artematman.github.io/shut-your-lid/) for the quick installation guide.
 
 ## Install on another Mac
 
-Download the signed [0.3.9 candidate disk image](https://github.com/artematman/shut-your-lid/releases/download/v0.3.9-rc.1/Shut-Your-Lid-0.3.9-universal.dmg), open it and drag **Shut Your Lid** to **Applications**. Launch it from Applications or keep it in your Dock. See the [installation guide](docs/INSTALL.md) for first launch, updates and removal.
+Download the signed [0.3.9 candidate disk image](https://github.com/artematman/shut-your-lid/releases/download/v0.3.9-rc.2/Shut-Your-Lid-0.3.9-b25-universal.dmg), open it and drag **Shut Your Lid** to **Applications**. Launch it from Applications or keep it in your Dock. See the [installation guide](docs/INSTALL.md) for first launch, updates and removal.
 
 The first time you enable the mode, macOS requests approval for its background helper. Open **System Settings → General → Login Items & Extensions** and approve the item belonging to Shut Your Lid. macOS can show the signing developer’s name. Return to the app and try the switch again.
 

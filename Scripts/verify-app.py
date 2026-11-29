@@ -1,5 +1,10 @@
 import pathlib,plistlib,subprocess,sys,json
 app=pathlib.Path(sys.argv[1]);c=app/'Contents'
+# Validate access from an account other than the builder. Run on the copy from the final image as well.
+for entry in [app, *app.rglob('*')]:
+    required = 0o005 if entry.is_dir() or entry.parent == c/'MacOS' else 0o004
+    if entry.stat().st_mode & required != required:
+        raise SystemExit(f'Not accessible to another user: {entry.relative_to(app)}')
 p=plistlib.loads((c/'Info.plist').read_bytes());identity='com.artemkharitonov.shutyourlid'
 assert p['CFBundleIdentifier']==identity and p['LSUIElement']
 d=plistlib.loads((c/'Library/LaunchDaemons'/f'{identity}.power.plist').read_bytes())

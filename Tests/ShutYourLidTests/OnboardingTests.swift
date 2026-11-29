@@ -28,9 +28,8 @@ struct OnboardingTests {
         return host
     }
 
-    private func view(_ state: LidOnboardingState, parts: LidZipperParts? = nil, iconVisible: Bool = true) -> LidOnboardingView {
-        LidOnboardingView(state: state, logo: logo, parts: parts, icon: NSImage(systemSymbolName: "laptopcomputer", accessibilityDescription: nil),
-                          iconVisible: iconVisible, onSkip: {}, onDone: {})
+    private func view(_ state: LidOnboardingState, parts: LidZipperParts? = nil) -> LidOnboardingView {
+        LidOnboardingView(state: state, logo: logo, parts: parts, onSkip: {})
     }
 
     @Test("shown once per profile; installs updated from earlier versions see it once too")
@@ -72,6 +71,30 @@ struct OnboardingTests {
             #expect(abs(landing.midX - icon.midX) < 0.5 && abs(landing.midY - icon.midY) < 1)
             #expect(landing.width <= 30 && abs(landing.width / landing.height - frame.width / frame.height) < 0.1)
         }
+    }
+
+    @Test("first-run hint appears under the icon after the splash, with a top-right fallback")
+    func anchoredHint() async throws {
+        _ = NSApplication.shared
+        let store = try defaults()
+        let controller = LidOnboardingController(defaults: store, explains: true, reduced: true)
+        let screen = NSRect(x: 0, y: 0, width: 1512, height: 900)
+        let icon = NSRect(x: 1168, y: 900, width: 24, height: 24)
+        controller.iconTarget = { icon }
+        defer { controller.dismissNow() }
+        controller.present(on: screen, icon: nil, logo: nil)
+        let deadline = ContinuousClock.now + .seconds(3)
+        while !controller.isShowingHint && ContinuousClock.now < deadline {
+            try await Task.sleep(for: .milliseconds(20))
+        }
+        #expect(controller.isShowingHint)
+        #expect(abs(controller.windowFrame.midX - icon.midX) < 1)
+        #expect(controller.windowFrame.maxY == icon.minY - 8)
+        #expect(LidOnboardingStore.shouldShow(store))
+        let fallback = LidOnboardingController.hintFrame(size: controller.windowFrame.size, icon: nil, visibleScreen: screen)
+        #expect(fallback.maxX == screen.maxX - 8 && fallback.maxY == screen.maxY - 8)
+        controller.skipOrLeave()
+        #expect(!LidOnboardingStore.shouldShow(store))
     }
 
     @Test("a returning user gets the launch animation; duplicate reopen does not skip it")
@@ -197,7 +220,7 @@ struct OnboardingTests {
         #expect(LidLanguage.resolve(["de-DE", "ru-RU"]) == .en)
         #expect(LidLanguage.resolve(["ja"]) == .en)
         #expect(LidLanguage.resolve([]) == .en)
-        for key in ["onboarding.message", "onboarding.hint", "onboarding.done"] {
+        for key in ["onboarding.message", "onboarding.hidden", "onboarding.done"] {
             #expect(lidString(key, language: .ru) != lidString(key, language: .en))
         }
         for table in [lidStringsRU, lidStringsEN] {
@@ -236,20 +259,19 @@ struct OnboardingTests {
         state.skip()
         let ready = fitted(view(state, parts: parts)).fittingSize
         #expect(start == middle && middle == ready && ready.width == LidOnboardingView.width)
-        #expect(ready.height > 400 && ready.height < 760)
-        #expect(fitted(view(state, parts: parts, iconVisible: false)).fittingSize.width == ready.width)
+        #expect(ready.height > 300 && ready.height < 760)
         let short = LidOnboardingState(reduced: false, explains: false)
         let shortStart = fitted(view(short, parts: parts)).fittingSize
         short.skip()
         let shortEnd = fitted(view(short, parts: parts)).fittingSize
-        #expect(shortStart == shortEnd && shortEnd.height < ready.height - 80)
-        for key in ["onboarding.message", "onboarding.hint", "onboarding.hidden", "onboarding.done", "onboarding.skip", "onboarding.logo"] {
+        #expect(shortStart == shortEnd && shortEnd.height < ready.height)
+        for key in ["onboarding.message", "onboarding.hidden", "onboarding.done", "onboarding.skip", "onboarding.logo"] {
             #expect(!(lidStringsRU[key] ?? "").isEmpty && !(lidStringsEN[key] ?? "").isEmpty, "\(key)")
         }
         #expect(lidStringsRU["onboarding.openMenu"] == nil)   // the splash never opens the panel
     }
 
-    @Test("the short splash finishes by itself; the first-run card waits for «Готово»")
+    @Test("the short splash finishes by itself; the first-run card waits for «Понятно»")
     func endings() async throws {
         for explains in [false, true] {
             let state = LidOnboardingState(reduced: true, explains: explains)
@@ -288,7 +310,7 @@ struct OnboardingTests {
             ("05 pull lands, logo", false, false, { $0.wordmark = true; $0.zip = 1; $0.zipped = true }),
             ("06 d falls 130°", false, false, { $0.wordmark = true; $0.zip = 1; $0.zipped = true; $0.letterTurn = 130 }),
             ("07 Lip (short splash end)", false, false, { $0.skip() }),
-            ("08 first run: hint + Готово", true, false, { $0.skip() }),
+            ("08 first run: hint + Понятно", true, false, { $0.skip() }),
             ("09 first run, icon hidden", true, false, { $0.skip() }),
             ("10 reduced motion", false, true, { $0.wordmark = true; $0.zip = 0.5; $0.letterFade = 0.5 }),
         ]
@@ -298,7 +320,7 @@ struct OnboardingTests {
             let state = LidOnboardingState(reduced: reduced, explains: explains)
             configure(state)
             // Alternate light and dark desktops; the window itself is transparent.
-            guard let bitmap = render(view(state, parts: parts, iconVisible: !name.contains("hidden")), backdrop: desktops[index % 2]) else { continue }
+            guard let bitmap = render(view(state, parts: parts), backdrop: desktops[index % 2]) else { continue }
             images.append((name + (index % 2 == 0 ? " · light" : " · dark"), bitmap))
             let file = "splash-" + name.prefix(2) + ".png"
             try bitmap.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: folder).appendingPathComponent(String(file)))

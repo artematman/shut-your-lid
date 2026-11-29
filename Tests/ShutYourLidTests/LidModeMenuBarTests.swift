@@ -387,7 +387,7 @@ struct DurationPanelLayoutTests {
         m.usesCustomDuration = true
         m.setDuration(minutes: 45)
         let (custom, size) = fitted(LidModeQuickView(model: m, route: route))
-        #expect(size.width == presetSize.width && size.height > presetSize.height && size.height < 480)
+        #expect(size.width == presetSize.width && size.height == presetSize.height && size.height < 480)
         let panel = NSPanel(contentRect: .zero, styleMask: [.borderless], backing: .buffered, defer: false)
         LidModeMenuBarGeometry.install(contentView: custom, in: panel, size: size)
         custom.layoutSubtreeIfNeeded()
@@ -413,13 +413,7 @@ struct DurationPanelLayoutTests {
         }
         let popUps = find(NSPopUpButton.self, in: content)
         let sliders = find(NSSlider.self, in: content)
-        #expect(popUps.count == 1 && sliders.count == 1)
-        if let popUp = popUps.first {
-            // Group inset 10 pt each side, page inset 14 pt each side.
-            #expect(popUp.frame.width >= size.width - 28 - 20 - 2)
-            #expect(popUp.titleOfSelectedItem == loc("settings.duration.custom"))
-            #expect(popUp.itemTitles.contains(lidDuration(minutes: 360)))
-        }
+        #expect(popUps.isEmpty && sliders.count == 1)
         if let slider = sliders.first {
             #expect(slider.numberOfTickMarks == 0 && slider.isContinuous)
             #expect(slider.minValue == 1 && slider.maxValue == 720 && Int(slider.doubleValue) == 90)

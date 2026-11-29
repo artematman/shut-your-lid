@@ -1,8 +1,14 @@
 #!/bin/sh
 set -eu
+umask 022
 ROOT=$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)
 OUT=${1:-"${TMPDIR:-/tmp}/ShutYourLid-release"}
 ID=com.artemkharitonov.shutyourlid
+# Pin the toolchain and the released macOS SDK. On this machine a bare
+# `xcrun --show-sdk-path` resolves to a beta SDK; never ship against one.
+DEVELOPER_DIR=${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Developer}; export DEVELOPER_DIR
+SDKROOT=$(xcrun --sdk macosx --show-sdk-path); export SDKROOT
+printf 'Toolchain: %s\nSDK: %s (%s)\n' "$DEVELOPER_DIR" "$SDKROOT" "$(xcrun --sdk macosx --show-sdk-version)"
 IDENTITY=${LID_SIGN_IDENTITY:-'Developer ID Application: Artem Kharitonov (8XZ7Z4UR6C)'}
 swift build --package-path "$ROOT" --scratch-path "$OUT/build" -c release --arch arm64 --arch x86_64 \
     -Xswiftc -debug-prefix-map -Xswiftc "$ROOT=/src/shut-your-lid" \
@@ -19,14 +25,11 @@ iconutil -c icns "$OUT/AppIcon.iconset" -o "$C/Resources/ShutYourLidLips.icns"
 python3 - "$C/Info.plist" <<'PY'
 import plistlib,sys
 with open(sys.argv[1],'wb') as f:
- plistlib.dump(dict(CFBundleIdentifier='com.artemkharitonov.shutyourlid',CFBundleName='Shut Your Lid',CFBundleDisplayName='Shut Your Lid',CFBundleExecutable='ShutYourLid',CFBundleVersion='18',CFBundleShortVersionString='0.3.9',CFBundleDevelopmentRegion='en',CFBundleLocalizations=['en','ru'],CFBundlePackageType='APPL',CFBundleIconFile='ShutYourLidLips.icns',LSMinimumSystemVersion='14.0',LSUIElement=True,NSHighResolutionCapable=True),f)
+ plistlib.dump(dict(CFBundleIdentifier='com.artemkharitonov.shutyourlid',CFBundleName='Shut Your Lid',CFBundleDisplayName='Shut Your Lid',CFBundleExecutable='ShutYourLid',CFBundleVersion='25',CFBundleShortVersionString='0.3.9',CFBundleDevelopmentRegion='en',CFBundleLocalizations=['en','ru'],CFBundlePackageType='APPL',CFBundleInfoDictionaryVersion='6.0',CFBundleSupportedPlatforms=['MacOSX'],NSPrincipalClass='NSApplication',CFBundleIconFile='ShutYourLidLips.icns',LSMinimumSystemVersion='14.0',LSUIElement=True,NSHighResolutionCapable=True),f)
 PY
 /usr/bin/strip -S "$C/MacOS/ShutYourLid" "$C/MacOS/LidPowerHelper"
 python3 "$ROOT/Scripts/privacy-gate.py" --app "$APP"
-xattr -cr "$APP"
 codesign --force --options runtime --timestamp --sign "$IDENTITY" --identifier "$ID.power" "$C/MacOS/LidPowerHelper"
-xattr -cr "$APP"
 codesign --force --options runtime --timestamp --sign "$IDENTITY" "$APP"
-xattr -dr com.apple.provenance "$APP" 2>/dev/null || true
 python3 "$ROOT/Scripts/verify-app.py" "$APP"
 printf '%s\n' "$APP"

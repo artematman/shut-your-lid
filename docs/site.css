@@ -1,28 +1,54 @@
-:root { --bg: #f4f5f7; --fg: #141417; --muted: #5b5f6a; --card: #ffffff; --line: #e2e4e9; --red: #e8231c; }
-@media (prefers-color-scheme: dark) { :root { --bg: #141417; --fg: #f2f2f4; --muted: #a3a7b1; --card: #1d1e22; --line: #2c2e34; } }
+:root {
+  color-scheme: dark;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: #111014;
+  color: #fbf8f9;
+  line-height: 1.55;
+}
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--fg); font: 17px/1.55 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; }
-main { max-width: 920px; margin: 0 auto; padding: 48px 20px 64px; }
-header { text-align: center; }
-header img { width: min(240px, 70%); height: auto; border-radius: 30px; }
-h1 { font-size: 40px; margin: 8px 0 4px; letter-spacing: -0.02em; }
-.tag { color: var(--muted); margin: 0 0 20px; }
-.badge { display: inline-block; border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; font-size: 14px; color: var(--muted); }
-.cta { display: inline-block; margin: 18px 8px 0; padding: 10px 20px; border-radius: 10px; text-decoration: none; font-weight: 600; }
-.cta.primary { background: var(--red); color: #fff; }
-.cta.secondary { border: 1px solid var(--line); color: var(--fg); }
-section { margin-top: 48px; }
-h2 { font-size: 24px; margin: 0 0 12px; }
-.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
-.card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; }
-.card h3 { margin: 0 0 6px; font-size: 17px; }
-.card p { margin: 0; color: var(--muted); }
+body { width: min(1120px, calc(100% - 40px)); margin: auto; }
+a { color: inherit; }
+img { display: block; width: 100%; height: auto; }
+.top, nav, footer { display: flex; align-items: center; gap: 18px; }
+.top { justify-content: space-between; min-height: 78px; border-bottom: 1px solid #383239; }
+.wordmark { text-decoration: none; font-size: 1.25rem; font-weight: 850; }
+.wordmark span { color: #ff5d66; }
+.download {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 54px;
+  padding: .65rem 1.4rem;
+  border-radius: 12px;
+  background: #ff535f;
+  color: #160d10;
+  text-decoration: none;
+  font-size: 1.08rem;
+  font-weight: 800;
+}
+.download:hover { background: #ff8088; }
+.download:focus-visible, a:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
+.compact { min-height: 42px; padding: .42rem .95rem; font-size: 1rem; }
+.hero, .install { display: grid; grid-template-columns: 1.15fr 1fr; align-items: center; gap: clamp(24px, 5vw, 70px); }
+.hero { padding: clamp(28px, 6vw, 80px) 0; }
+h1, h2 { line-height: 1.12; margin: 0 0 .65em; }
+h1 { font-size: clamp(2.1rem, 5.4vw, 4.45rem); letter-spacing: -.054em; }
+h2 { font-size: 1.22rem; }
+.lede { max-width: 30rem; color: #ddd5da; font-size: clamp(1.04rem, 2vw, 1.22rem); margin: 0 0 24px; }
+.meta, figcaption { color: #c4bac2; font-size: .92rem; }
+.cover { border-radius: 24px; border: 1px solid #48313a; }
+.features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.features > div, .install { background: #1c191f; border: 1px solid #3c343e; border-radius: 20px; padding: 24px; }
+.features p { margin: 0; color: #ddd5da; }
+.install { margin-top: 36px; padding: clamp(24px, 5vw, 55px); }
+.install h2 { font-size: clamp(1.65rem, 3vw, 2.35rem); }
+ol { padding-left: 1.25em; margin: 0 0 24px; }
+li + li { margin-top: .55em; }
 figure { margin: 0; text-align: center; }
-figure img { max-width: 100%; height: auto; border-radius: 14px; }
-figcaption { color: var(--muted); font-size: 14px; margin-top: 6px; }
-.note { border-left: 3px solid var(--red); padding: 8px 14px; background: var(--card); border-radius: 0 12px 12px 0; }
-footer { margin-top: 56px; color: var(--muted); font-size: 14px; text-align: center; }
-a { color: var(--red); }
-.wide { margin-top: 16px; }
-
-header img.campaign { width: min(520px, 95%); border-radius: 18px; }
+figcaption { margin-top: .5rem; }
+footer { flex-wrap: wrap; padding: 28px 0; color: #ddd5da; }
+@media (max-width: 720px) {
+  .hero, .install, .features { grid-template-columns: 1fr; }
+  .hero { gap: 18px; }
+  .cover { max-width: 450px; }
+}
