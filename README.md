@@ -1,6 +1,6 @@
 [![Download for Mac](https://img.shields.io/badge/Download_for_Mac-DMG-B32232?style=for-the-badge)](https://github.com/artematman/shut-your-lid/releases/download/v0.3.9-rc.2/Shut-Your-Lid-0.3.9-b25-universal.dmg)
 
-<p align="center"><img src="docs/images/splash.png" width="480" alt="Shut Your Lid launch artwork" /></p>
+<p align="center"><img src="docs/images/macbook-cover.png" width="640" alt="Shut Your Lid on an open MacBook" /></p>
 <h1 align="center">Shut Your Lid</h1>
 <p align="center"><strong>Close your MacBook. Keep things running.</strong><br>A small, local macOS menu bar app with a little attitude.</p>
 <p align="center">macOS 14+ · Apple Silicon & Intel · Russian & English · Open source</p>
@@ -23,7 +23,9 @@ Keep your MacBook working with its lid closed for a duration you choose. Launchi
 
 ## A look inside
 
-<p align="center"><img src="docs/images/flight-light.png" width="640" alt="The splash folds into the menu bar icon" /></p>
+<p align="center"><img src="docs/images/app-menu-b25.png" width="330" alt="Closed-lid mode control" /> <img src="docs/images/app-settings-b25.png" width="330" alt="Duration slider and launch-at-login switch" /></p>
+
+The screenshots show the native app with sample data.
 
 [Open the download page](https://artematman.github.io/shut-your-lid/) for the quick installation guide.
 

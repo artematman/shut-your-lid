@@ -52,3 +52,23 @@ footer { flex-wrap: wrap; padding: 28px 0; color: #ddd5da; }
   .hero { gap: 18px; }
   .cover { max-width: 450px; }
 }
+.gallery { margin-top: 56px; }
+.gallery h2 { font-size: clamp(1.65rem, 3.4vw, 2.65rem); }
+.gallery-intro { margin: 0 0 24px; color: #ddd5da; }
+.gallery-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.gallery-grid figure {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  align-items: center;
+  padding: clamp(14px, 3vw, 36px);
+  border: 1px solid #3c343e;
+  border-radius: 20px;
+  background: #1c191f;
+}
+.gallery-grid a { display: block; border-radius: 12px; }
+.gallery-grid img { max-width: 390px; margin-inline: auto; border-radius: 12px; }
+.gallery-grid figcaption { margin-top: 16px; }
+@media (max-width: 720px) {
+  .gallery { margin-top: 36px; }
+  .gallery-grid { grid-template-columns: 1fr; }
+}

@@ -3,15 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="Shut Your Lid сохраняет работу MacBook с закрытой крышкой на выбранное время.">
 <title>Shut Your Lid — скачай для Mac</title>
 <link rel="stylesheet" href="site.css">
+<script src="language.js"></script>
 </head>
 <body>
 <header class="top">
-  <a class="wordmark" href="./">Shut Your <span>Lid</span></a>
+  <a class="wordmark" href="?lang=ru">Shut Your <span>Lid</span></a>
   <nav aria-label="Навигация">
     <a href="en.html" lang="en">EN</a>
     <a class="download compact" href="https://github.com/artematman/shut-your-lid/releases/download/v0.3.9-rc.2/Shut-Your-Lid-0.3.9-b25-universal.dmg">Скачать</a>
@@ -25,12 +26,20 @@
     <a class="download" href="https://github.com/artematman/shut-your-lid/releases/download/v0.3.9-rc.2/Shut-Your-Lid-0.3.9-b25-universal.dmg">Скачать для Mac</a>
     <p class="meta">macOS 14+ · Apple Silicon и Intel · DMG · сборка 25</p>
   </div>
-  <img class="cover" src="images/splash.png" alt="Логотип Shut Your Lid — красные губы с молнией">
+  <img class="cover" src="images/macbook-cover.png" alt="Промо-кадр открытого MacBook с логотипом Shut Your Lid">
 </section>
 <section class="features" aria-label="Возможности">
   <div><h2>Таймер от 1 минуты</h2><p>Выбери длительность до 12 часов. Время можно изменить на ходу.</p></div>
   <div><h2>Защита батареи</h2><p>При заряде 10% или ниже на аккумуляторе режим выключится, и Mac попробует уснуть.</p></div>
   <div><h2>Защита от перегрева</h2><p>При сильном перегреве режим отключится. Приложение работает локально.</p></div>
+</section>
+<section class="gallery" aria-labelledby="gallery-title">
+  <h2 id="gallery-title">Как выглядит приложение</h2>
+  <p class="gallery-intro">Скриншоты меню и настроек из сборки 25 с демонстрационными данными.</p>
+  <div class="gallery-grid">
+    <figure><a href="images/app-menu-b25.png"><img src="images/app-menu-b25.png" alt="Переключатель и время окончания в строке меню" loading="lazy"></a><figcaption>Переключатель и время окончания в строке меню</figcaption></figure>
+    <figure><a href="images/app-settings-b25.png"><img src="images/app-settings-b25.png" alt="Ползунок длительности и переключатель автозапуска" loading="lazy"></a><figcaption>Ползунок длительности и переключатель автозапуска</figcaption></figure>
+  </div>
 </section>
 <section class="install" id="install">
   <div>
