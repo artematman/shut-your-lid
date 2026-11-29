@@ -6,7 +6,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="Shut Your Lid сохраняет работу MacBook с закрытой крышкой на выбранное время.">
-<title>Shut Your Lid — скачай для Mac</title>
+<title>Shut Your Lid — скачать для macOS</title>
 <link rel="stylesheet" href="site.css">
 <script src="language.js"></script>
 </head>
@@ -14,24 +14,27 @@
 <header class="top">
   <a class="wordmark" href="?lang=ru">Shut Your <span>Lid</span></a>
   <nav aria-label="Навигация">
-    <a href="en.html" lang="en">EN</a>
-    <a class="download compact" href="https://github.com/artematman/shut-your-lid/releases/download/v0.3.9-rc.2/Shut-Your-Lid-0.3.9-b25-universal.dmg">Скачать</a>
+    <a class="language" href="en.html" lang="en" aria-label="English"><span aria-hidden="true">🇬🇧</span> EN</a>
+    <a class="download compact" href="https://github.com/artematman/shut-your-lid/releases/download/v0.3.9-rc.2/Shut-Your-Lid-0.3.9-b25-universal.dmg">Скачать для macOS</a>
   </nav>
 </header>
 <main>
 <section class="hero" aria-labelledby="headline">
   <div>
     <h1 id="headline">Захлопни крышку,<br>и Mac продолжит работать.</h1>
-    <p class="lede">Выбери время, включи режим в строке меню и оставь задачу выполняться, пока MacBook закрыт.</p>
-    <a class="download" href="https://github.com/artematman/shut-your-lid/releases/download/v0.3.9-rc.2/Shut-Your-Lid-0.3.9-b25-universal.dmg">Скачать для Mac</a>
-    <p class="meta">macOS 14+ · Apple Silicon и Intel · DMG · сборка 25</p>
+    <p class="lede">Включи режим в строке меню и задай таймер — от минуты до 12 часов.</p>
+    <a class="download" href="https://github.com/artematman/shut-your-lid/releases/download/v0.3.9-rc.2/Shut-Your-Lid-0.3.9-b25-universal.dmg">Скачать для macOS</a>
+    <p class="meta">macOS 14+ · Apple Silicon и Intel · сборка 25</p>
+    <p class="trust"><span class="verified" aria-hidden="true">✓</span>Нотарифицировано Apple</p>
   </div>
-  <img class="cover" src="images/macbook-cover.png" alt="Промо-кадр открытого MacBook с логотипом Shut Your Lid">
+  <div class="hero-art">
+    <img src="images/lips.png" width="1024" height="1024" alt="Красные губы с молнией — логотип Shut Your Lid" fetchpriority="high">
+  </div>
 </section>
 <section class="features" aria-label="Возможности">
-  <div><h2>Таймер от 1 минуты</h2><p>Выбери длительность до 12 часов. Время можно изменить на ходу.</p></div>
-  <div><h2>Защита батареи</h2><p>При заряде 10% или ниже на аккумуляторе режим выключится, и Mac попробует уснуть.</p></div>
-  <div><h2>Защита от перегрева</h2><p>При сильном перегреве режим отключится. Приложение работает локально.</p></div>
+  <div><span class="feature-icon timer" aria-hidden="true"><i></i></span><h2>Таймер от 1 минуты</h2><p>Выбери длительность до 12 часов. Время можно изменить на ходу.</p></div>
+  <div><span class="feature-icon battery" aria-hidden="true"><i></i></span><h2>Защита батареи</h2><p>При заряде 10% или ниже на аккумуляторе режим выключится, и Mac попробует уснуть.</p></div>
+  <div><span class="feature-icon heat" aria-hidden="true"><i></i></span><h2>Защита от перегрева</h2><p>При сильном перегреве режим отключится. Приложение работает локально.</p></div>
 </section>
 <section class="gallery" aria-labelledby="gallery-title">
   <h2 id="gallery-title">Как выглядит приложение</h2>
@@ -42,17 +45,17 @@
   </div>
 </section>
 <section class="install" id="install">
-  <div>
-    <h2>Как установить</h2>
-    <ol>
-      <li>Открой скачанный DMG и перетащи Shut Your Lid в «Программы».</li>
-      <li>Открой приложение из «Программ» и найди значок ноутбука в строке меню.</li>
-      <li>Включи «Работать с закрытой крышкой». Если macOS попросит, разреши фоновый помощник Shut Your Lid и снова включи режим.</li>
-    </ol>
-    <a class="download" href="https://github.com/artematman/shut-your-lid/releases/download/v0.3.9-rc.2/Shut-Your-Lid-0.3.9-b25-universal.dmg">Скачать для Mac</a>
-    <p class="meta">Подписано Developer ID и нотарифицировано Apple · версия для тестирования</p>
+  <h2>Как установить</h2>
+  <ol class="install-steps">
+    <li><h3>Скачай и открой DMG</h3><p>В окне «Shut Your Lid b25» перетащи значок приложения в папку «Программы». Когда копирование закончится, извлеки образ в Finder.</p></li>
+    <li><h3>Открой приложение из «Программ»</h3><p>При первом запуске macOS может спросить, открыть ли программу, скачанную из интернета. Если это файл с этой страницы и в окне есть кнопка «Открыть», нажми её.</p></li>
+    <li><h3>Включи режим в строке меню</h3><p>Найди значок ноутбука и включи «Работать с закрытой крышкой». Если macOS попросит, разреши фоновый помощник Shut Your Lid в «Системных настройках» → «Основные» → «Объекты входа и расширения», затем включи режим ещё раз.</p></li>
+  </ol>
+  <div class="install-footer">
+    <a class="download" href="https://github.com/artematman/shut-your-lid/releases/download/v0.3.9-rc.2/Shut-Your-Lid-0.3.9-b25-universal.dmg">Скачать для macOS</a>
+    <div><p class="trust"><span class="verified" aria-hidden="true">✓</span>Приложение и DMG подписаны Developer ID и нотарифицированы Apple.</p>
+    <a class="apple-help" href="https://support.apple.com/ru-ru/102445">Подтверждение первого запуска — справка Apple</a></div>
   </div>
-  <figure><img src="images/flight-light.png" alt="Анимация указывает на значок в строке меню" loading="lazy"><figcaption>Управление режимом в строке меню</figcaption></figure>
 </section>
 </main>
 <footer>
