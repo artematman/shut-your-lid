@@ -12,9 +12,9 @@
 <link rel="icon" href="images/logo-lips-96.png">
 <link rel="alternate" hreflang="ru" href="./?lang=ru">
 <link rel="alternate" hreflang="en" href="en.html?lang=en">
-<link rel="stylesheet" href="site.css?v=2">
+<link rel="stylesheet" href="site.css?v=3">
 <script src="language.js"></script>
-<script src="motion.js?v=2"></script>
+<script src="motion.js?v=3"></script>
 </head>
 <body>
 <header class="top">
@@ -134,11 +134,17 @@
   <button class="replay" type="button" hidden>Показать ещё раз</button>
 
   <section class="safety" aria-labelledby="safety-title">
-    <h3 id="safety-title">Перед тем как убрать MacBook в&nbsp;сумку, выключи режим и&nbsp;убедись, что Mac уснул.</h3>
-    <ul class="safety-grid">
-      <li class="good"><img class="pic" src="images/safety-table.webp" width="1200" height="800" alt="" loading="lazy"><p>Можно оставить MacBook с закрытой крышкой и включённым режимом на твёрдом столе, где ничего не перекрывает вентиляцию.</p></li>
-      <li class="good"><img class="pic" src="images/safety-hand.webp" width="1200" height="800" alt="" loading="lazy"><p>MacBook можно нести в руке с включённым режимом, если не перекрывать вентиляцию.</p></li>
-      <li class="bad"><img class="pic" src="images/safety-bag.webp" width="1200" height="800" alt="" loading="lazy"><p>Нельзя переносить работающий MacBook в рюкзаке или сумке.</p></li>
+    <div class="safety-heading">
+      <h3 id="safety-title">Перед тем как убрать MacBook в&nbsp;сумку, выключи режим и&nbsp;убедись, что Mac уснул.</h3>
+      <div class="safety-controls" hidden>
+        <button type="button" aria-label="Предыдущая карточка" aria-controls="safety-cards"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m12 5-5 5 5 5"/></svg></button>
+        <button type="button" aria-label="Следующая карточка" aria-controls="safety-cards"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m8 5 5 5-5 5"/></svg></button>
+      </div>
+    </div>
+    <ul class="safety-grid" id="safety-cards" tabindex="0" aria-labelledby="safety-title">
+      <li class="good"><img class="pic" src="images/safety-table.webp" width="1200" height="800" alt="" loading="lazy"><span class="safety-badge"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 10 3 3 7-7"/></svg>Можно</span><p>Можно оставить MacBook с закрытой крышкой и включённым режимом на твёрдом столе, где ничего не перекрывает вентиляцию.</p></li>
+      <li class="good"><img class="pic" src="images/safety-hand.webp" width="1200" height="800" alt="" loading="lazy"><span class="safety-badge"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 10 3 3 7-7"/></svg>Можно</span><p>MacBook можно нести в руке с включённым режимом, если не перекрывать вентиляцию.</p></li>
+      <li class="bad"><img class="pic" src="images/safety-bag.webp" width="1200" height="800" alt="" loading="lazy"><span class="safety-badge"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 6l8 8m0-8-8 8"/></svg>Нельзя</span><p>Нельзя переносить работающий MacBook в рюкзаке или сумке.</p></li>
     </ul>
   </section>
 

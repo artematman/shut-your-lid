@@ -2,9 +2,7 @@
 // with Reduce Motion, or if the video cannot play, the page shows the static
 // hero: the closed lid with the emblem lit.
 (() => {
-  const motionOK = window.matchMedia?.("(prefers-reduced-motion: no-preference)").matches;
-  if (!motionOK) return;
-  document.documentElement.classList.add("motion");
+  const motion = window.matchMedia?.("(prefers-reduced-motion: no-preference)");
 
   function start() {
     const stage = document.querySelector(".stage");
@@ -127,7 +125,7 @@
   function revealSections() {
     if (!("IntersectionObserver" in window)) return;
     const blocks = document.querySelectorAll(
-      ".menubar h2, .menubar-grid > *, .features > article, .install > h2, .steps > li, .safety h3, .safety-grid > li, .install-cta"
+      ".menubar h2, .menubar-grid > *, .features > article, .install > h2, .steps > li, .safety-grid, .install-cta"
     );
     const observer = new IntersectionObserver((entries) => {
       for (const entry of entries) {
@@ -143,7 +141,66 @@
     }
   }
 
-  const ready = () => { start(); belowHero(); revealSections(); };
+  function setupSafetyCards() {
+    const track = document.querySelector(".safety-grid");
+    const controls = document.querySelector(".safety-controls");
+    if (!track || !controls) return;
+    const cards = Array.from(track.children);
+    const [previous, next] = controls.querySelectorAll("button");
+    const last = cards.length - 1;
+    let selected = -1;
+    let scrollingTo;
+    const positions = () => {
+      const end = track.scrollWidth - track.clientWidth;
+      return cards.map((card, index) => {
+        if (!index) return 0;
+        if (index === last) return end;
+        return Math.max(0, Math.min(end, card.offsetLeft + (card.offsetWidth - track.clientWidth) / 2));
+      });
+    };
+    const select = (index) => {
+      if (selected === index) return;
+      cards[selected]?.removeAttribute("aria-current");
+      selected = index;
+      cards[selected].setAttribute("aria-current", "true");
+      previous.setAttribute("aria-disabled", String(!selected));
+      next.setAttribute("aria-disabled", String(selected === last));
+    };
+    const sync = () => {
+      const offsets = positions();
+      const index = offsets.reduce((nearest, offset, i) =>
+        Math.abs(offset - track.scrollLeft) < Math.abs(offsets[nearest] - track.scrollLeft) ? i : nearest, 0);
+      select(index);
+      if (scrollingTo !== undefined && Math.abs(track.scrollLeft - offsets[scrollingTo]) < 2) scrollingTo = undefined;
+    };
+    const step = (direction) => {
+      const index = Math.max(0, Math.min(last, (scrollingTo ?? selected) + direction));
+      scrollingTo = index;
+      track.scrollTo({ left: positions()[index], behavior: motion?.matches ? "smooth" : "auto" });
+    };
+    previous.addEventListener("click", () => step(-1));
+    next.addEventListener("click", () => step(1));
+    track.addEventListener("keydown", (event) => {
+      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+      event.preventDefault();
+      step(event.key === "ArrowRight" ? 1 : -1);
+    });
+    track.addEventListener("scroll", sync, { passive: true });
+    track.addEventListener("pointerdown", () => { scrollingTo = undefined; });
+    track.addEventListener("wheel", () => { scrollingTo = undefined; }, { passive: true });
+    window.addEventListener("resize", sync);
+    controls.hidden = false;
+    sync();
+  }
+
+  const ready = () => {
+    setupSafetyCards();
+    if (!motion?.matches) return;
+    document.documentElement.classList.add("motion");
+    start();
+    belowHero();
+    revealSections();
+  };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", ready);
   else ready();
 })();
