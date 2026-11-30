@@ -12,9 +12,9 @@
 <link rel="icon" href="images/logo-lips-96.png">
 <link rel="alternate" hreflang="ru" href="./?lang=ru">
 <link rel="alternate" hreflang="en" href="en.html?lang=en">
-<link rel="stylesheet" href="site.css?v=3">
+<link rel="stylesheet" href="site.css?v=4">
 <script src="language.js"></script>
-<script src="motion.js?v=3"></script>
+<script src="motion.js?v=4"></script>
 </head>
 <body>
 <header class="top">
@@ -35,24 +35,23 @@
       <a class="notarized" href="https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="4.5" y="8.5" width="11" height="8.5" rx="2" fill="currentColor"/><path d="M7 8.5V6.5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>Нотарифицировано Apple</a>
     </div>
     <p class="meta">macOS 14 Sonoma и&nbsp;новее · Apple Silicon и&nbsp;Intel</p>
-    <button class="hero-sound" type="button" aria-pressed="false" hidden>Звук анимации</button>
   </div>
 
   <figure class="stage" role="img" aria-label="Крышка MacBook Pro закрывается, на ней загорается красная эмблема, затем крышка снова открывается.">
     <div class="shot" aria-hidden="true">
       <img class="still" src="images/hero-closed-1920.webp" srcset="images/hero-closed-1280.webp 1280w, images/hero-closed-1920.webp 1920w, images/hero-closed-2560.webp 2560w" sizes="(max-width: 900px) 150vw, 80vw" width="1920" height="1080" alt="" fetchpriority="high">
       <video class="film" muted loop playsinline preload="none" width="1920" height="1080" poster="images/hero-open-1920.webp">
-        <source src="media/hero-loop-1280.mp4" type="video/mp4" media="(max-width: 700px)">
-        <source src="media/hero-loop-1920.webm" type="video/webm">
-        <source src="media/hero-loop-1920.mp4" type="video/mp4">
+        <source src="media/hero-loop-1280.mp4?v=2" type="video/mp4" media="(max-width: 700px)">
+        <source src="media/hero-loop-1920.webm?v=2" type="video/webm">
+        <source src="media/hero-loop-1920.mp4?v=2" type="video/mp4">
       </video>
     </div>
   </figure>
 </section>
 
 <section class="menubar" aria-labelledby="menubar-title">
-  <h2 id="menubar-title">Всё — в&nbsp;верхней панели macOS</h2>
-  <p class="section-lede">Значок ноутбука живёт справа в&nbsp;верхней панели. Нажми его, включи режим — и&nbsp;сразу видно, до&nbsp;какого времени Mac не&nbsp;уснёт.</p>
+  <h2 id="menubar-title">Приложение живёт справа в&nbsp;верхней панели</h2>
+  <p class="section-lede">Нажми на значок ноутбука и включи режим «Работать с закрытой крышкой».</p>
   <div class="menubar-grid">
     <figure class="corner-fig">
       <div class="mac-corner" role="img" aria-label="Верхний правый угол открытого MacBook: значок Shut Your Lid в верхней панели и открытое меню — переключатель «Работать с закрытой крышкой» включён, «Включено до 06:58 завтра»">
@@ -142,9 +141,9 @@
       </div>
     </div>
     <ul class="safety-grid" id="safety-cards" tabindex="0" aria-labelledby="safety-title">
-      <li class="good"><img class="pic" src="images/safety-table.webp" width="1200" height="800" alt="" loading="lazy"><span class="safety-badge"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 10 3 3 7-7"/></svg>Можно</span><p>Можно оставить MacBook с закрытой крышкой и включённым режимом на твёрдом столе, где ничего не перекрывает вентиляцию.</p></li>
-      <li class="good"><img class="pic" src="images/safety-hand.webp" width="1200" height="800" alt="" loading="lazy"><span class="safety-badge"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 10 3 3 7-7"/></svg>Можно</span><p>MacBook можно нести в руке с включённым режимом, если не перекрывать вентиляцию.</p></li>
-      <li class="bad"><img class="pic" src="images/safety-bag.webp" width="1200" height="800" alt="" loading="lazy"><span class="safety-badge"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 6l8 8m0-8-8 8"/></svg>Нельзя</span><p>Нельзя переносить работающий MacBook в рюкзаке или сумке.</p></li>
+      <li class="good"><span class="safety-badge"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 10 3 3 7-7"/></svg>Можно</span><img class="pic" src="images/safety-table.webp" width="1200" height="800" alt="" loading="lazy"><p>Можно оставить MacBook с закрытой крышкой и включённым режимом на твёрдом столе, где ничего не перекрывает вентиляцию.</p></li>
+      <li class="good"><span class="safety-badge"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 10 3 3 7-7"/></svg>Можно</span><img class="pic" src="images/safety-hand.webp" width="1200" height="800" alt="" loading="lazy"><p>MacBook можно нести в руке с включённым режимом, если не перекрывать вентиляцию.</p></li>
+      <li class="bad"><span class="safety-badge"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 6l8 8m0-8-8 8"/></svg>Нельзя</span><img class="pic" src="images/safety-bag.webp" width="1200" height="800" alt="" loading="lazy"><p>Нельзя переносить работающий MacBook в рюкзаке или сумке.</p></li>
     </ul>
   </section>
 

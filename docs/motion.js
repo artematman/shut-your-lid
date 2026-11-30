@@ -8,7 +8,6 @@
     const stage = document.querySelector(".stage");
     if (!stage) return;
     const film = stage.querySelector(".film");
-    const sound = document.querySelector(".hero-sound");
     let shown = false;
     const show = (mode) => {
       if (shown) return;
@@ -18,33 +17,22 @@
     if (!film || typeof film.play !== "function") { show("use-still"); return; }
 
     let inView = true;
-    let firstPlay = true;
     let fallback;
     const visible = () => inView && !document.hidden;
     const showStill = () => {
       clearTimeout(fallback);
       show("use-still");
     };
-    const syncSound = () => sound?.setAttribute("aria-pressed", String(!film.muted));
-    film.addEventListener("volumechange", syncSound);
-    sound?.addEventListener("click", () => {
-      film.muted = !film.muted;
-      if (!film.muted) {
-        film.currentTime = 0;
-        film.play().catch(() => { film.muted = true; });
-      }
-    });
     film.preload = "auto";
     film.addEventListener("playing", () => {
       clearTimeout(fallback);
       show("use-film");
-      if (sound && stage.classList.contains("use-film")) sound.hidden = false;
     });
     // Only the last <source> failing means no format worked.
     film.querySelector("source:last-of-type")?.addEventListener("error", showStill);
     film.load();
 
-    async function updatePlayback() {
+    function updatePlayback() {
       if (!visible()) {
         film.pause();
         clearTimeout(fallback);
@@ -52,20 +40,9 @@
       }
       if (stage.classList.contains("use-still") || !film.paused) return;
       if (!shown) fallback = setTimeout(showStill, 4000);
-      const trySound = firstPlay;
-      firstPlay = false;
-      if (trySound) film.muted = false;
-      try {
-        await film.play();
-      } catch (error) {
-        if (!visible() || error.name === "AbortError") return;
-        if (!trySound || error.name !== "NotAllowedError") { showStill(); return; }
-        film.muted = true;
-        try { await film.play(); }
-        catch (fallbackError) {
-          if (visible() && fallbackError.name !== "AbortError") showStill();
-        }
-      }
+      film.play().catch((error) => {
+        if (visible() && error.name !== "AbortError") showStill();
+      });
     }
 
     if ("IntersectionObserver" in window) {
@@ -167,6 +144,7 @@
       next.setAttribute("aria-disabled", String(selected === last));
     };
     const sync = () => {
+      if (controls.hidden) return;
       const offsets = positions();
       const index = offsets.reduce((nearest, offset, i) =>
         Math.abs(offset - track.scrollLeft) < Math.abs(offsets[nearest] - track.scrollLeft) ? i : nearest, 0);
@@ -174,6 +152,7 @@
       if (scrollingTo !== undefined && Math.abs(track.scrollLeft - offsets[scrollingTo]) < 2) scrollingTo = undefined;
     };
     const step = (direction) => {
+      if (controls.hidden) return;
       const index = Math.max(0, Math.min(last, (scrollingTo ?? selected) + direction));
       scrollingTo = index;
       track.scrollTo({ left: positions()[index], behavior: motion?.matches ? "smooth" : "auto" });
@@ -181,6 +160,7 @@
     previous.addEventListener("click", () => step(-1));
     next.addEventListener("click", () => step(1));
     track.addEventListener("keydown", (event) => {
+      if (controls.hidden) return;
       if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
       event.preventDefault();
       step(event.key === "ArrowRight" ? 1 : -1);
@@ -188,9 +168,20 @@
     track.addEventListener("scroll", sync, { passive: true });
     track.addEventListener("pointerdown", () => { scrollingTo = undefined; });
     track.addEventListener("wheel", () => { scrollingTo = undefined; }, { passive: true });
-    window.addEventListener("resize", sync);
-    controls.hidden = false;
-    sync();
+    const updateLayout = () => {
+      controls.hidden = track.scrollWidth - track.clientWidth < 2;
+      if (controls.hidden) {
+        track.removeAttribute("tabindex");
+        cards[selected]?.removeAttribute("aria-current");
+        selected = -1;
+        scrollingTo = undefined;
+        return;
+      }
+      track.tabIndex = 0;
+      sync();
+    };
+    window.addEventListener("resize", updateLayout);
+    updateLayout();
   }
 
   const ready = () => {
