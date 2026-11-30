@@ -102,7 +102,7 @@
   function revealSections() {
     if (!("IntersectionObserver" in window)) return;
     const blocks = document.querySelectorAll(
-      ".menubar h2, .menubar-grid > *, .features > article, .install > h2, .steps > li, .safety-grid, .install-cta"
+      ".menubar h2, .menubar-grid > *, .features > article, .install > h2, .steps > li, .safety-photo, .install-cta"
     );
     const observer = new IntersectionObserver((entries) => {
       for (const entry of entries) {
