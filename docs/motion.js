@@ -102,7 +102,7 @@
   function revealSections() {
     if (!("IntersectionObserver" in window)) return;
     const blocks = document.querySelectorAll(
-      ".menubar h2, .menubar-grid > *, .features > article, .install > h2, .steps > li, .safety-photo, .install-cta"
+      ".menubar h2, .menubar-grid > *, .features > article, .install > h2, .steps > li, .safety-scene, .install-cta"
     );
     const observer = new IntersectionObserver((entries) => {
       for (const entry of entries) {
@@ -118,74 +118,7 @@
     }
   }
 
-  function setupSafetyCards() {
-    const track = document.querySelector(".safety-grid");
-    const controls = document.querySelector(".safety-controls");
-    if (!track || !controls) return;
-    const cards = Array.from(track.children);
-    const [previous, next] = controls.querySelectorAll("button");
-    const last = cards.length - 1;
-    let selected = -1;
-    let scrollingTo;
-    const positions = () => {
-      const end = track.scrollWidth - track.clientWidth;
-      return cards.map((card, index) => {
-        if (!index) return 0;
-        if (index === last) return end;
-        return Math.max(0, Math.min(end, card.offsetLeft + (card.offsetWidth - track.clientWidth) / 2));
-      });
-    };
-    const select = (index) => {
-      if (selected === index) return;
-      cards[selected]?.removeAttribute("aria-current");
-      selected = index;
-      cards[selected].setAttribute("aria-current", "true");
-      previous.setAttribute("aria-disabled", String(!selected));
-      next.setAttribute("aria-disabled", String(selected === last));
-    };
-    const sync = () => {
-      if (controls.hidden) return;
-      const offsets = positions();
-      const index = offsets.reduce((nearest, offset, i) =>
-        Math.abs(offset - track.scrollLeft) < Math.abs(offsets[nearest] - track.scrollLeft) ? i : nearest, 0);
-      select(index);
-      if (scrollingTo !== undefined && Math.abs(track.scrollLeft - offsets[scrollingTo]) < 2) scrollingTo = undefined;
-    };
-    const step = (direction) => {
-      if (controls.hidden) return;
-      const index = Math.max(0, Math.min(last, (scrollingTo ?? selected) + direction));
-      scrollingTo = index;
-      track.scrollTo({ left: positions()[index], behavior: motion?.matches ? "smooth" : "auto" });
-    };
-    previous.addEventListener("click", () => step(-1));
-    next.addEventListener("click", () => step(1));
-    track.addEventListener("keydown", (event) => {
-      if (controls.hidden) return;
-      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
-      event.preventDefault();
-      step(event.key === "ArrowRight" ? 1 : -1);
-    });
-    track.addEventListener("scroll", sync, { passive: true });
-    track.addEventListener("pointerdown", () => { scrollingTo = undefined; });
-    track.addEventListener("wheel", () => { scrollingTo = undefined; }, { passive: true });
-    const updateLayout = () => {
-      controls.hidden = track.scrollWidth - track.clientWidth < 2;
-      if (controls.hidden) {
-        track.removeAttribute("tabindex");
-        cards[selected]?.removeAttribute("aria-current");
-        selected = -1;
-        scrollingTo = undefined;
-        return;
-      }
-      track.tabIndex = 0;
-      sync();
-    };
-    window.addEventListener("resize", updateLayout);
-    updateLayout();
-  }
-
   const ready = () => {
-    setupSafetyCards();
     if (!motion?.matches) return;
     document.documentElement.classList.add("motion");
     start();
