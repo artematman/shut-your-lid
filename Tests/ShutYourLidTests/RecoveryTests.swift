@@ -17,6 +17,8 @@ struct RecoveryTests {
    if !value && ignoredRestore { return }
    flag = value
   }
+  func preventIdleSleep() {}
+  func allowIdleSleep() {}
   func sleepNow() {}
  }
  let cool = LidPowerReading(onBattery: false, batteryPercent: 80, thermalSeriousOrWorse: false, lidClosed: false)

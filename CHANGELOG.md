@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.10 — release candidate (build 26)
+
+- Prevents idle system sleep automatically while closed-lid mode is on. The display can still turn off, and macOS sleep settings do not need manual changes.
+- The idle assertion ends when the mode stops, including after a safety cutoff, timeout, or loss of the app connection.
+
 ## 0.3.9 — release candidate (build 18)
 
 - Quitting shows “Quitting…” (“Выходим…” in Russian) while the helper restores ordinary sleep; duration changes and re-enabling are blocked during exit.

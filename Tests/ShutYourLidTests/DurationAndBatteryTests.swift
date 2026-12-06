@@ -121,6 +121,8 @@ struct DurationAndBatteryTests {
             var sleepCalls = 0
             func sleepDisabled() throws -> Bool { flag }
             func setSleepDisabled(_ value: Bool) throws { flag = value }
+            func preventIdleSleep() {}
+            func allowIdleSleep() {}
             func sleepNow() throws {
                 sleepCalls += 1
                 if refuseSleep { throw LidModeError.notApplied("sleep failed") }

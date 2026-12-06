@@ -10,6 +10,7 @@ import Testing
 struct LidModeCoreTests {
     final class FakePmset: LidPowerSettings, @unchecked Sendable {
         var flag = false
+        var preventsIdleSleep = false
         var failSet = false
         var ignoreSet = false
         var sets: [Bool] = []
@@ -20,6 +21,8 @@ struct LidModeCoreTests {
             if failSet { throw LidModeError.notApplied("authorization denied") }
             if !ignoreSet { flag = value }
         }
+        func preventIdleSleep() { preventsIdleSleep = true }
+        func allowIdleSleep() { preventsIdleSleep = false }
         func sleepNow() { sleeps += 1 }
     }
 
@@ -37,10 +40,10 @@ struct LidModeCoreTests {
         let pmset = FakePmset(); let clock = Clock()
         let (controller, file) = make(pmset, clock)
         let on = try controller.enable(maxMinutes: 240, batteryFloor: 20, power: Self.cool)
-        #expect(on.active && on.sleepDisabledNow && pmset.flag)
+        #expect(on.active && on.sleepDisabledNow && pmset.flag && pmset.preventsIdleSleep)
         #expect(FileManager.default.fileExists(atPath: file.path))
         let off = controller.disable(reason: .user)
-        #expect(!off.active && !off.sleepDisabledNow && !pmset.flag)
+        #expect(!off.active && !off.sleepDisabledNow && !pmset.flag && !pmset.preventsIdleSleep)
         #expect(!FileManager.default.fileExists(atPath: file.path))
     }
 
@@ -54,6 +57,24 @@ struct LidModeCoreTests {
         let (c2, f2) = make(silent, Clock())
         #expect(throws: LidModeError.self) { _ = try c2.enable(maxMinutes: 60, batteryFloor: 20, power: Self.cool) }
         #expect(!c2.status().active && !FileManager.default.fileExists(atPath: f2.path))
+    }
+
+    @Test("the idle assertion is released when restoring the lid flag fails")
+    func idleSleepProtectionEndsDuringRestoreFailure() throws {
+        let pmset = FakePmset()
+        let (controller, file) = make(pmset, Clock())
+        defer {
+            pmset.failSet = false
+            _ = controller.disable(reason: .user)
+        }
+        _ = try controller.enable(maxMinutes: 60, batteryFloor: 10, power: Self.cool)
+        pmset.failSet = true
+
+        let status = controller.disable(reason: .user)
+
+        #expect(!pmset.preventsIdleSleep)
+        #expect(status.error != nil)
+        #expect(FileManager.default.fileExists(atPath: file.path))
     }
 
     @Test("refuses to start hot or on a low battery")
@@ -93,7 +114,7 @@ struct LidModeCoreTests {
             _ = try controller.enable(maxMinutes: 240, batteryFloor: 20, power: Self.cool)
             clock.now = clock.now.addingTimeInterval(advance)
             let reason = controller.tick(power: reading)
-            #expect(reason == expected && !pmset.flag, "\(expected)")
+            #expect(reason == expected && !pmset.flag && !pmset.preventsIdleSleep, "\(expected)")
             #expect(pmset.sleeps == (reading.lidClosed || expected == .batteryFloor ? 1 : 0))
         }
         // Heartbeats keep it on.

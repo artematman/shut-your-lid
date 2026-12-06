@@ -55,10 +55,12 @@ public enum LidModeLimits {
     public static let heartbeatTimeout: TimeInterval = 90
 }
 
-/// The machine's sleep-disabled flag.
+/// Power controls owned by the helper for the lifetime of a mode session.
 public protocol LidPowerSettings: Sendable {
     func sleepDisabled() throws -> Bool
     func setSleepDisabled(_ value: Bool) throws
+    func preventIdleSleep()
+    func allowIdleSleep()
     /// Asks the Mac to sleep now (used after a guard fires with the lid closed).
     func sleepNow() throws
 }
@@ -189,6 +191,7 @@ public final class LidModeController: @unchecked Sendable {
             restoreLocked(reason: .failed)
             throw (error as? LidModeError) ?? LidModeError.notApplied(String(describing: error))
         }
+        settings.preventIdleSleep()
         record = newRecord
         let startElapsed = elapsed()
         lastHeartbeat = startElapsed
@@ -265,6 +268,7 @@ public final class LidModeController: @unchecked Sendable {
     // MARK: Private
 
     private func restoreLocked(reason: LidModeStatus.StopReason) {
+        settings.allowIdleSleep()
         if let saved = record ?? readRecord() {
             do {
                 try settings.setSleepDisabled(saved.previousSleepDisabled)
@@ -333,7 +337,10 @@ public final class LidModeController: @unchecked Sendable {
 }
 
 /// The real flag, through the system's own `pmset` (run as root by the helper).
-public struct PmsetPowerSettings: LidPowerSettings {
+public final class PmsetPowerSettings: LidPowerSettings, @unchecked Sendable {
+    private let activityLock = NSLock()
+    private var idleSleepActivity: (any NSObjectProtocol)?
+
     public init() {}
 
     public func sleepDisabled() throws -> Bool {
@@ -346,6 +353,28 @@ public struct PmsetPowerSettings: LidPowerSettings {
             throw LidModeError.notApplied("Выключите режим крышки в другом приложении и отключите его фоновый помощник в настройках macOS.")
         }
         _ = try Self.run(["-a", "disablesleep", value ? "1" : "0"])
+    }
+
+    public func preventIdleSleep() {
+        activityLock.withLock {
+            guard idleSleepActivity == nil else { return }
+            idleSleepActivity = ProcessInfo.processInfo.beginActivity(
+                options: .idleSystemSleepDisabled,
+                reason: "Shut Your Lid active session"
+            )
+        }
+    }
+
+    public func allowIdleSleep() {
+        activityLock.withLock {
+            guard let activity = idleSleepActivity else { return }
+            ProcessInfo.processInfo.endActivity(activity)
+            idleSleepActivity = nil
+        }
+    }
+
+    deinit {
+        allowIdleSleep()
     }
 
     public func sleepNow() throws { _ = try Self.run(["sleepnow"]) }
